@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Fantasy: Mini Battle · 同人策划案</title>
+<style>
+  :root {
+    --bg: #faf9f7; --card: #ffffff; --ink: #1a1a1a; --muted: #6b6b6b;
+    --accent: #2f6fed; --line: #e8e5e0; --warm: #c98a3c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 60px 0 28px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 29px; font-weight: 800; letter-spacing: .5px; line-height: 1.3; }
+  .meta { margin-top: 12px; color: var(--muted); font-size: 13px; }
+  .tag {
+    display: inline-block; margin-top: 14px; padding: 5px 12px; border-radius: 999px;
+    background: #fdf8f0; border: 1px solid #e5d5bd; color: var(--warm);
+    font-size: 12.5px; font-weight: 600;
+  }
+
+  section { padding: 34px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  h2 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  h2 .no { color: var(--accent); font-size: 12.5px; letter-spacing: 2px; margin-right: 8px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  h3 { font-size: 15.5px; font-weight: 700; margin: 22px 0 8px; }
+  p { font-size: 14.5px; margin-bottom: 11px; }
+  p strong { font-weight: 700; }
+  ul, ol { margin: 0 0 13px 20px; font-size: 14.5px; }
+  li { margin-bottom: 5px; }
+  code {
+    background: #f1efe9; padding: 1px 5px; border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace; font-size: 12.5px;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13.5px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f4f2ee; font-weight: 700; font-size: 13px; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .callout { background: #f2f6ff; border-left: 3px solid var(--accent); border-radius: 7px; padding: 13px 15px; margin: 14px 0; font-size: 14px; }
+  .callout.warm { background: #fdf8f0; border-left-color: var(--warm); }
+  .callout b { color: var(--accent); }
+  .callout.warm b { color: var(--warm); }
+
+  .toc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; font-size: 13.5px; }
+  .toc ol { margin: 0 0 0 18px; }
+  .toc li { margin-bottom: 4px; }
+  .toc .dim { color: var(--muted); font-size: 12.5px; }
+
+  .quote {
+    background: var(--card); border-left: 3px solid #c9d4e8; border-radius: 7px;
+    padding: 12px 16px; margin: 12px 0; font-size: 14px; color: #333;
+  }
+  .quote b { color: var(--accent); }
+
+  .btn {
+    display: inline-block; margin-top: 6px; padding: 11px 24px; border-radius: 9px;
+    background: var(--accent); color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
+  }
+
+  footer { padding: 30px 0 60px; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Final Fantasy: Mini Battle</h1>
+    <div class="meta">
+      同人策划案 ｜ 读研期间（2023–2025） ｜ <b>35 页 / 四大部分 / 9 大章节</b><br>
+      四人合作团本 × 类肉鸽 · 2D RPG · PC / Steam
+    </div>
+    <div class="tag">⚠️ 同人设计练习 · 非商业 · 非原创 IP</div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">00</span>为什么放这一份</h2>
+    <p class="sub">它补的是「能不能写出一份能落地的策划案」</p>
+    <p>这份文档写于读研期间，基于《最终幻想 14》的战斗系统，把它改造成「团本 × 肉鸽」。<strong>选它作为练习对象，是因为 FF14 的战斗机制是我最熟的参照系——能让我专注练「系统改造」，而不是从零编世界观。</strong></p>
+    <p>它不新，也不和 AI 有关。但它能证明一件事：<strong>我能在没有现成模板的情况下，独立产出一份 35 页、每一条数值都有出处的设计文档。</strong></p>
+    <div class="callout warm">
+      <b>关于"同人"：</b>文档中的职业、装备、Boss 均来自《最终幻想 14》，属于同人改造练习。这里展示的是<strong>设计方法与文档能力</strong>，不是原创作品。
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">01</span>文档结构</h2>
+    <p class="sub">35 页，四大部分，150+ 条目</p>
+    <div class="toc">
+      <ol>
+        <li><b>基本信息</b> <span class="dim">（名称 / 类型 / 平台 / 价格）</span></li>
+        <li><b>游戏机制</b> <span class="dim">（本体的 90%）</span>
+          <ol>
+            <li>玩法综述</li>
+            <li>主要机制：模式与难度（剧情 / 特殊 / 竞速）、队伍机制（匹配 / 招募 / AI 队友）</li>
+            <li>玩家机制：生命与死亡、经验与等级、战斗（GCD / 战技与能力技 / 咏唱）</li>
+            <li>Boss 机制：基础机制 12 种、战斗设计、<b>4 个 Boss 完整示例</b></li>
+            <li>肉鸽机制：地图分层、房间类型（战斗 / 血金 / 金币 / 装备 / 商店 / Boss / 剧情 / 传送门）</li>
+            <li>次要系统 5 个：外观、成就、外部商店、社交、排名</li>
+            <li><b>游戏数值</b>：玩家 12 项属性、Boss 数值、其他系统数值</li>
+          </ol>
+        </li>
+        <li><b>艺术部分</b> <span class="dim">（剧情故事 / 美术风格 / 角色与 Boss 参考 / 装备图标 / 界面 / 地图 / 音乐音效）</span></li>
+        <li><b>用户</b> <span class="dim">（用户群体 / 发售运营策略）</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">02</span>精华①：难度设计哲学</h2>
+    <p class="sub">错误成本恒定，容错空间收缩</p>
+    <p>四档难度（简单 / 普通 / 困难 / 零式），但<strong>不靠"数值膨胀"做难度</strong>——</p>
+    <table>
+      <tr><th>设计项</th><th>规则</th><th>意图</th></tr>
+      <tr><td>玩家受伤</td><td><strong>不管 Boss 招式多复杂，吃到只扣 1 血</strong></td><td>错误成本恒定，玩家永远知道"我错了"</td></tr>
+      <tr><td>血量上限</td><td>简单 <b>10</b> → 困难 <b>5</b></td><td>容错次数从 10 次缩到 5 次</td></tr>
+      <tr><td>宝箱房回血</td><td>简单/普通 <b>+3</b>，困难 <b>+2</b>，零式 <b>+1</b></td><td>越难，恢复越吝啬</td></tr>
+      <tr><td>复活等待</td><td>30s 起，每次死亡 <b>+5s</b>，上限 60s</td><td>死亡成本递增，防止无限送死</td></tr>
+    </table>
+    <div class="quote">
+      <b>这个设计的价值：</b>难度不来自"Boss 伤害更高"，而来自<b>"你还能错几次"</b>。它让高难度依然可读——玩家不会被数值秒杀，只会被自己的失误耗尽。
+    </div>
+    <p>配套的是「机制不靠伤害靠密度」：Boss 招式是<strong>组合机制</strong>（时停 + 分散/分摊 + 直线 AOE），复杂度来自叠加，不来自数值。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">03</span>精华②：Boss 组合机制</h2>
+    <p class="sub">用组合数制造难度梯度，而不是堆新机制</p>
+    <p>最终 Boss「星球意志」的 P2 特殊机制【超流】：强制浮空所有单位 + 顺时针/逆时针转动场地。转动只影响火线，<strong>不影响秘纹</strong>。</p>
+    <p>它分四次递进：</p>
+    <table>
+      <tr><th>次数</th><th>机制组合</th><th>玩家要同时处理</th></tr>
+      <tr><td>第一次</td><td>秘纹 + 二鬼火</td><td>2 层</td></tr>
+      <tr><td>第二次</td><td>秘纹 + 四鬼火</td><td>2 层（密度加倍）</td></tr>
+      <tr><td>第三次</td><td>秘纹 + 二鬼火 + 火线</td><td>3 层</td></tr>
+      <tr><td>第四次</td><td>秘纹 + 四鬼火 + 火线</td><td>3 层（密度加倍）</td></tr>
+    </table>
+    <div class="quote">
+      <b>设计手法：</b>没有新增任何一种机制，只是把已有的三种（秘纹 / 鬼火 / 火线）<b>重新排列组合</b>。<br>
+      <b>结果是：开发成本几乎为零，但难度台阶清晰、玩家能感知到"我在变强"。</b>
+    </div>
+    <p>同一套手法在四个 Boss 上复用：莫古莫古（时停 + 组合）、月神姬（黑白 + 奔流 + 幻影）、绿宝石（旋转直线 + 锁链控制）、星球意志（双阶段 + 超流）。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">04</span>精华③：数值定义四件套</h2>
+    <p class="sub">每条属性都要回答四个问题</p>
+    <table>
+      <tr><th>属性</th><th>定义</th><th>数值</th><th>成长</th><th>影响因素</th></tr>
+      <tr>
+        <td>暴击率</td>
+        <td>造成暴击的几率</td>
+        <td>初始 10%，暴击伤害 1.5 倍</td>
+        <td>不随等级变化</td>
+        <td>装备 / 道具</td>
+      </tr>
+      <tr>
+        <td>咏唱速度</td>
+        <td>远程技能施法时间</td>
+        <td>战技 GCD 的一半；咏唱时移速 −50%</td>
+        <td>不随等级变化</td>
+        <td>装备可降低咏唱时间</td>
+      </tr>
+      <tr>
+        <td>经验</td>
+        <td>升级所需积累</td>
+        <td>每 100 点升 1 级；击杀得 50–300</td>
+        <td>击杀 Boss 获得</td>
+        <td>装备提升获取量</td>
+      </tr>
+      <tr>
+        <td>金币</td>
+        <td>商店货币</td>
+        <td>初始 0；击杀得 5–30（≈ 经验 ÷ 10）</td>
+        <td>击杀 Boss 获得</td>
+        <td>装备提升获取量</td>
+      </tr>
+    </table>
+    <div class="quote">
+      <b>四件套不是格式主义：</b>「定义 / 数值 / 数值成长 / 影响因素」这个结构逼你回答<b>"这个数会不会随等级变"</b>。很多文档写不出第四列——因为写的人没想过。
+    </div>
+    <p>文档里玩家属性共 12 项，全部按这个结构写；Boss 数值另有一套（血量 / 阶段 / 狂暴时间）。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">05</span>精华④：羁绊系统</h2>
+    <p class="sub">把"组队"从凑人数变成配阵容</p>
+    <table>
+      <tr><th>羁绊</th><th>触发条件</th><th>效果</th></tr>
+      <tr><td>冒险者小队</td><td>1T + 1H + 2DPS</td><td>全员 +4% 攻击 / 暴击 / 移速</td></tr>
+      <tr><td>魔大战</td><td>白魔 + 黑魔 + 学者 + 任意法系</td><td>黑魔 +7% 伤害；白魔 +7% 暴击；学者困难模式 +1 生命；另一法系 +7% 移速</td></tr>
+      <tr><td>究魔之智者</td><td>全队均为魔法伤害职业</td><td>全员 +5% 伤害，10% 概率灼烧 9s</td></tr>
+      <tr><td>极武之勇者</td><td>全队均为物理伤害职业</td><td>全员 +10% 攻击范围，+5% 暴击</td></tr>
+      <tr><td>尼姆海兵</td><td>队内有战士 + 学者</td><td>两人可以共享无敌</td></tr>
+    </table>
+    <div class="quote">
+      <b>设计价值：</b>它让"选职业"从个人偏好变成<b>团队决策</b>——同一份职业池，不同组合有不同收益。<br>
+      这是把<b>社交机制做成了策略机制</b>，而不是只加一个"好友列表"。
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">06</span>完整文档</h2>
+    <p class="sub">35 页全文（含 4 个 Boss 完整机制、12 种基础机制、装备与药水数值、美术参考、运营策略）</p>
+    <p>上面四个片段只是摘出来的"能说明能力"的部分。完整版里有大量不适合压缩展示的内容：4 个 Boss 的逐阶段机制表、12 种基础机制定义（传送 / 步进式 AOE / 点名放圈 / 七圆环 / 锁链……）、装备与药水的具体数值、美术参考图、运营策略。</p>
+    <a class="btn" href="#" target="_blank" rel="noopener">📄 下载完整 PDF（35 页）</a>
+    <p class="sub" style="margin-top:14px;">（链接待填：上传 PDF 到 COS 后替换 <code>href</code>）</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Final Fantasy: Mini Battle ｜ 同人设计练习 ｜ 2023–2025<br>
+    基于《最终幻想 14》战斗系统的改造练习，非商业用途，不主张任何 IP 权利
+  </div>
+</footer>
+
+</body>
+</html>

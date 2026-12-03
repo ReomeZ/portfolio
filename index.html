@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寿文娟 Reome · 游戏策划 / AI 策划</title>
+<style>
+  :root {
+    --bg: #faf9f7;
+    --card: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #2f6fed;
+    --line: #e8e5e0;
+    --warm: #c98a3c;
+    --good: #2f8f4e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- 首屏 ---------- */
+  header { padding: 68px 0 40px; border-bottom: 1px solid var(--line); }
+  .brand { font-size: 32px; font-weight: 800; letter-spacing: 1px; }
+  .brand .en { color: var(--muted); font-weight: 500; font-size: 22px; }
+  .tagline { font-size: 18px; margin-top: 8px; font-weight: 700; }
+  .lead.job { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+  .timeline { list-style: none; margin: 26px 0 0; padding: 0; border-left: 2px solid var(--line); }
+  .timeline li {
+    position: relative; padding: 0 0 14px 20px; font-size: 14.5px;
+    display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
+  }
+  .timeline li::before {
+    content: ""; position: absolute; left: -6px; top: 8px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+  }
+  .timeline .t {
+    flex: 0 0 128px; color: var(--muted); font-size: 13px;
+    font-variant-numeric: tabular-nums; letter-spacing: .3px;
+  }
+  .timeline .what { flex: 1 1 460px; }
+  .timeline .what strong { font-weight: 700; }
+
+  .contact { margin-top: 22px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 20px; }
+  .contact a { color: var(--accent); text-decoration: none; }
+
+  /* ---------- 章节 ---------- */
+  section { padding: 46px 0; border-bottom: 1px solid var(--line); }
+  .num {
+    display: inline-block; font-size: 12px; font-weight: 800; color: var(--accent);
+    letter-spacing: 2px; margin-bottom: 8px;
+    padding: 2px 10px; border-radius: 999px; background: #eef4ff;
+  }
+  h2 { font-size: 23px; font-weight: 800; margin-bottom: 6px; line-height: 1.35; }
+  h3 { font-size: 16.5px; font-weight: 700; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 20px; }
+  .desc { font-size: 15px; max-width: 780px; }
+  .desc strong { font-weight: 700; }
+
+  /* 三点式：问题 → 做法 → 结果 */
+  .steps { margin-top: 6px; }
+  .step { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: none; }
+  .step .k {
+    flex: 0 0 52px; font-size: 12px; font-weight: 800; color: var(--muted);
+    letter-spacing: 1px; padding-top: 3px;
+  }
+  .step .v { flex: 1; font-size: 14.5px; }
+  .step .v strong { font-weight: 700; }
+
+  /* 文档清单 */
+  .docgrid { display: grid; gap: 10px; margin-top: 14px; }
+  .docgrid .row {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px; font-size: 13.5px; display: flex; gap: 14px; flex-wrap: wrap;
+  }
+  .docgrid .row b {
+    flex: 0 0 76px; font-size: 12.5px; color: var(--accent); font-weight: 800;
+    letter-spacing: .5px;
+  }
+  .docgrid .row span { flex: 1 1 480px; color: #333; }
+
+  /* 产品卡片 */
+  .products { display: grid; gap: 14px; margin-top: 4px; }
+  .product {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px; border-left: 3px solid var(--accent);
+  }
+  .product h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+  .badge {
+    font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    background: #e8f5ec; color: var(--good);
+  }
+  .product .role { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .product ul { margin: 10px 0 0 18px; font-size: 14px; }
+  .product li { margin-bottom: 5px; }
+
+  .stat { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
+  .stat .cell { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .stat .v { font-size: 24px; font-weight: 800; line-height: 1.2; }
+  .stat .k { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+  .fig { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .fig img { width: 100%; border-radius: 10px; display: block; }
+  .figcap { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+  .docs { display: grid; gap: 12px; margin-top: 16px; }
+  .doc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  .doc .info { flex: 1 1 520px; }
+  .doc .info p { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .doc a.open {
+    flex: 0 0 auto; align-self: center; padding: 9px 20px; border-radius: 8px;
+    background: var(--accent); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600;
+  }
+  .doc a.open:hover { background: #1f56c4; }
+
+  .video-grid { display: grid; grid-template-columns: 1fr; gap: 26px; margin-top: 4px; }
+  .video-item h3 { font-size: 16px; }
+  .video-item p { font-size: 13.5px; color: var(--muted); margin: 4px 0 10px; }
+  .video-item p a { color: var(--accent); text-decoration: none; }
+  video { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; border: 1px solid var(--line); display: block; }
+
+  .note { margin-top: 20px; padding: 14px 16px; border-left: 3px solid var(--accent); background: #f2f6ff; border-radius: 8px; font-size: 13.5px; color: #444; }
+  .note.warm { border-left-color: var(--warm); background: #fdf8f0; }
+
+  footer { padding: 36px 0 60px; text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (min-width: 720px) {
+    .video-grid { grid-template-columns: 1fr 1fr; }
+    .video-item.full { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .timeline .t { flex: 0 0 100%; }
+    .step .k { flex: 0 0 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">寿文娟 <span class="en">Reome</span></div>
+    <div class="tagline">游戏策划 ｜ AI 策划</div>
+    <div class="lead job">求职方向：AI 策划 / 系统策划 / 玩法策划　｜　杭州　｜　随时到岗</div>
+
+    <ol class="timeline">
+      <li>
+        <span class="t">2023.04 – 2025.10</span>
+        <span class="what"><strong>超级QQ秀独立创作者</strong>　上架虚拟服装 30+ 件，累计销量 6000+，获创意先锋奖</span>
+      </li>
+      <li>
+        <span class="t">2026.06 – 2026.09</span>
+        <span class="what"><strong>趣味游网络科技 · 游戏策划</strong>　参与《慢慢生活》《浪漫合合》两款上线手游</span>
+      </li>
+      <li>
+        <span class="t">2026</span>
+        <span class="what"><strong>自研 AI 多智能体生产管线</strong>　用 AI 从零跑出 5 个可玩原型</span>
+      </li>
+    </ol>
+
+    <div class="contact">
+      <span>📱 15167163713</span>
+      <span>✉️ 1020314833@qq.com</span>
+      <span>📍 杭州</span>
+      <span>🎓 澳门科技大学 · 互动媒体艺术硕士（游戏设计）</span>
+    </div>
+  </div>
+</header>
+
+<section id="products">
+  <div class="wrap">
+    <div class="num">01 · 上线产品</div>
+    <h2>两款已上线手游</h2>
+    <div class="sub">2026.06 – 2026.09 ｜ 趣味游网络科技 ｜ 游戏策划</div>
+
+    <div class="products">
+      <div class="product">
+        <h3>《慢慢生活》 <span class="badge">已上线</span></h3>
+        <div class="role">系统策划</div>
+        <ul>
+          <li>策划<strong>头像框系统</strong>：定义展示位、获取途径与稀有度分层。</li>
+          <li>策划<strong>外观换装系统</strong>：部件分类、搭配规则与解锁节奏。</li>
+          <li>两套系统均<strong>独立完成设计</strong>，交付开发实现。</li>
+        </ul>
+      </div>
+
+      <div class="product">
+        <h3>《浪漫合合》 <span class="badge">已上线</span></h3>
+        <div class="role">休闲二合模拟经营手游</div>
+        <ul>
+          <li>负责<strong>上线版本的预制体带入</strong>与配置，跟住上线节奏。</li>
+          <li>熟悉二合品类的棋盘与关卡结构、上线流程与验收标准。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="system">
+  <div class="wrap">
+    <div class="num">02 · 系统设计</div>
+    <h2>乙女向二合探案 · 系统设计与文档</h2>
+    <div class="sub">公司内部测试项目 ｜ 移动端 2D ｜ 5 人团队 ｜ 系统 / 数值 / 美术策划 + 项目推进</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="k">问题</div>
+        <div class="v">五份子文档各自演进——世界观、交互原型、地图规范、美术需求、数值，互相打架。改一处，另外三处不知道。</div>
+      </div>
+      <div class="step">
+        <div class="k">做法</div>
+        <div class="v">写了一份<strong>顶层框架文档</strong>，分世界观、玩法与资源、交互与落地三卷，整合原有五份子文档并定为<strong>唯一真源</strong>。之后所有子文档以它为准，冲突改子文档、不改它。</div>
+      </div>
+      <div class="step">
+        <div class="k">玩法</div>
+        <div class="v">拆出「二合合成 → 证据 → 线索 → 结案」主循环；搭好感度成长、线索解锁节奏、关卡障碍密度的数值模型。</div>
+      </div>
+      <div class="step">
+        <div class="k">落地</div>
+        <div class="v">与远程 AI 程序配合，把文档落成<strong>网页版 Demo</strong>：二合棋盘、委托交付、案件地图交互全部跑通；美术资源由 ComfyUI 工作流批量产出。</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px; margin-bottom:4px;">写了 20+ 份文档，覆盖策划全流程</h3>
+    <div class="sub" style="margin-bottom:6px;">2026.07 – 2026.09 ｜ 含 6 份可点击的 HTML 交互原型</div>
+
+    <div class="docgrid">
+      <div class="row"><b>框架</b><span>游戏顶层框架文档 V2.0 · 交互概念流程设计 · 交互原型设计文档 V1.0</span></div>
+      <div class="row"><b>交互原型</b><span>二合棋盘交互原型 · 剧情系统 · 交互原型 V1.0 / V2.0 · 游戏主界面整合优化 Demo · 主线章节地图点位示意（均为可点击 HTML）</span></div>
+      <div class="row"><b>地图</b><span>日常案件 / 主线案件探索区块与点位解锁状态交互规范</span></div>
+      <div class="row"><b>美术对接</b><span>美术资源需求表 · 角色立绘美术需求 · 乙女角色 Spine 动画规格表 · 画师对接工作说明</span></div>
+      <div class="row"><b>AI 工作流</b><span>AI 剧情过场 CG 动画制作工作流操作手册 · 视频生产流程</span></div>
+      <div class="row"><b>系统补充</b><span>AI 辅助能力阶段规划 · 男主专属异能与专属母棋交互补充文档</span></div>
+    </div>
+
+    <div class="note">
+      该项目仍在内部测试阶段，产物涉密、不在线展示。下面的《暖阳农场》与《Final Fantasy: Mini Battle》是能公开的设计文档示例。
+    </div>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <div class="num">03 · AI 能力</div>
+    <h2>自研 AI 多智能体生产管线</h2>
+    <div class="sub">项目迟迟没有程序进场，自己用 AI 搭 demo，沉淀出这套管线：设计协作规范、定验收标准，把 AI 从「抽卡」变成可校验、可回滚、成本可控</div>
+
+    <div class="fig">
+      <svg viewBox="0 0 720 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="多智能体生产管线架构图">
+        <defs>
+          <marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#9aa5b1"/></marker>
+        </defs>
+        <rect x="210" y="18" width="300" height="44" rx="10" fill="#ffffff" stroke="#c9d4e8"/>
+        <text x="360" y="45" text-anchor="middle" font-size="13" fill="#1a1a1a">创作需求：图标 / 卡面 / CG / 背景</text>
+        <line x1="360" y1="62" x2="360" y2="92" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="180" y="94" width="360" height="60" rx="12" fill="#2f6fed"/>
+        <text x="360" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">主司令 Agent</text>
+        <text x="360" y="140" text-anchor="middle" font-size="12" fill="#e3ecff">只做拆解 · 分派 · 验收（不生产内容）</text>
+        <line x1="360" y1="154" x2="360" y2="180" stroke="#9aa5b1" stroke-width="1.5"/>
+        <line x1="140" y1="180" x2="580" y2="180" stroke="#9aa5b1" stroke-width="1.5"/>
+        <line x1="140" y1="180" x2="140" y2="200" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#ar)"/>
+        <line x1="360" y1="180" x2="360" y2="200" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#ar)"/>
+        <line x1="580" y1="180" x2="580" y2="200" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="60" y="202" width="160" height="58" rx="10" fill="#ffffff" stroke="#c9d4e8"/>
+        <text x="140" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">子 Agent A</text>
+        <text x="140" y="245" text-anchor="middle" font-size="11.5" fill="#6b6b6b">无状态 · 用完即焚</text>
+        <rect x="280" y="202" width="160" height="58" rx="10" fill="#ffffff" stroke="#c9d4e8"/>
+        <text x="360" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">子 Agent B</text>
+        <text x="360" y="245" text-anchor="middle" font-size="11.5" fill="#6b6b6b">单一职责</text>
+        <rect x="500" y="202" width="160" height="58" rx="10" fill="#ffffff" stroke="#c9d4e8"/>
+        <text x="580" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">子 Agent C</text>
+        <text x="580" y="245" text-anchor="middle" font-size="11.5" fill="#6b6b6b">并行产出</text>
+        <line x1="140" y1="260" x2="140" y2="286" stroke="#9aa5b1" stroke-width="1.5"/>
+        <line x1="360" y1="260" x2="360" y2="286" stroke="#9aa5b1" stroke-width="1.5"/>
+        <line x1="580" y1="260" x2="580" y2="286" stroke="#9aa5b1" stroke-width="1.5"/>
+        <line x1="140" y1="286" x2="580" y2="286" stroke="#9aa5b1" stroke-width="1.5"/>
+        <line x1="360" y1="286" x2="360" y2="306" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="180" y="308" width="360" height="58" rx="12" fill="#ffffff" stroke="#2f6fed" stroke-width="1.5"/>
+        <text x="360" y="332" text-anchor="middle" font-size="14" font-weight="700" fill="#2f6fed">质量卡口</text>
+        <text x="360" y="351" text-anchor="middle" font-size="12" fill="#6b6b6b">哈希校验 · 版本备份 · 一键回滚 · 人工确认</text>
+        <line x1="360" y1="366" x2="360" y2="396" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#ar)"/>
+        <rect x="210" y="398" width="300" height="48" rx="10" fill="#eef4ff" stroke="#c9d4e8"/>
+        <text x="360" y="427" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">可交付产物</text>
+      </svg>
+      <div class="figcap">主司令拆解分派、子 Agent 并行执行、产物必须过卡口</div>
+    </div>
+
+    <div class="stat">
+      <div class="cell"><div class="v">300+</div><div class="k">轮迭代 · 每轮三重验证</div></div>
+      <div class="cell"><div class="v">7</div><div class="k">条 AI 出图工作流</div></div>
+      <div class="cell"><div class="v">46×</div><div class="k">一次性能优化（9.7s → 0.2s）</div></div>
+    </div>
+
+    <div class="note warm">
+      这套管线不是公司项目，是个人自研——所以可以放开聊：为什么这么拆、哪里失败过、成本怎么控。
+    </div>
+  </div>
+</section>
+
+<section id="case">
+  <div class="wrap">
+    <div class="num">04 · 设计文档 + 可试玩</div>
+    <h2>暖阳农场 · 从文档到能跑的原型</h2>
+    <div class="sub">2026.09.09 ｜ 代码 DeepSeek Flash 4.1 ｜ 美术 Image-2 + Seedance 2.5</div>
+
+    <div class="fig">
+      <img src="demo/farm-demo-shot.png" alt="暖阳农场 demo 截图">
+      <div class="figcap">AI 辅助搭建的模拟经营原型：锄地 → 播种 → 浇水 → 睡觉 → 次日生长 → 收获 → 售卖</div>
+    </div>
+
+    <div class="docs">
+      <div class="doc">
+        <div class="info">
+          <h3>▶ 在线试玩</h3>
+          <p>单文件可玩 demo，素材全部内嵌。星露谷式种田循环的学习性重构，美术为 AI 生成占位素材。</p>
+        </div>
+        <a class="open" href="demo/farm-demo.html" target="_blank" rel="noopener">开始试玩</a>
+      </div>
+
+      <div class="doc">
+        <div class="info">
+          <h3>📄 系统设计文档</h3>
+          <p>13 节完整策划案：状态机、数值基线、边界条件、敏感性分析、竞品对照、自评。所有数值都能对照上面的 demo 验证。</p>
+        </div>
+        <a class="open" href="demo/farm-design-doc.html" target="_blank" rel="noopener">查看文档</a>
+      </div>
+
+      <div class="doc">
+        <div class="info">
+          <h3>📄 Final Fantasy: Mini Battle · 同人策划案</h3>
+          <p>读研期间写的 35 页同人策划案，把 FF14 的战斗系统改造成「团本 × 肉鸽」。摘要页含 4 个精华片段，可下载全文。</p>
+        </div>
+        <a class="open" href="demo/ff-design-doc.html" target="_blank" rel="noopener">查看文档</a>
+      </div>
+    </div>
+
+    <div class="note warm">
+      <strong>同人声明：</strong>Final Fantasy: Mini Battle 属于同人设计练习，非商业、非原创 IP。展示的是设计方法与文档能力。
+    </div>
+  </div>
+</section>
+
+<section id="videos">
+  <div class="wrap">
+    <div class="num">05 · 游戏 Demo</div>
+    <h2>参与制作的游戏</h2>
+    <div class="sub">Lili 与 BAD APPLE 担任项目负责人，其余为小组协作</div>
+
+    <div class="video-grid">
+      <div class="video-item full">
+        <h3>《Lili》音乐弹幕游戏</h3>
+        <p>项目负责人：主导玩法、美术、界面与程序对接，完成完整 Boss 关卡。最小 Demo 验证核心手感。<a href="https://reome.my.canvasite.cn/" target="_blank" rel="noopener">项目详情</a></p>
+        <video controls preload="metadata">
+          <source src="https://reome-2026-portfolio-1316712388.cos.ap-shanghai.myqcloud.com/LiLi.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="video-item">
+        <h3>《BAD APPLE》反诈 AVG</h3>
+        <p>项目负责人：统筹、交互设计与测试迭代，独立设计新手引导——目标是「降低首次失败成本」。</p>
+        <video controls preload="metadata">
+          <source src="https://reome-2026-portfolio-1316712388.cos.ap-shanghai.myqcloud.com/BAD%20APPLE.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="video-item">
+        <h3>Project:N 箱庭种田</h3>
+        <p>AI 辅助配乐 / 音效 + 引擎内地形、灯光、粒子。</p>
+        <video controls preload="metadata">
+          <source src="https://reome-2026-portfolio-1316712388.cos.ap-shanghai.myqcloud.com/Project%EF%BC%9AN.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="video-item">
+        <h3>NEKONEKO 横版 2D</h3>
+        <p>3 人小组项目，主要负责美术 UI 与音效。</p>
+        <video controls preload="metadata">
+          <source src="https://reome-2026-portfolio-1316712388.cos.ap-shanghai.myqcloud.com/NEKONEKO.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="video-item">
+        <h3>SHRINK SNAKE 像素贪吃蛇</h3>
+        <p>2 人小组项目，负责美术资产制作。<a href="https://github.com/whshi574/ShrinkSnakeGame" target="_blank" rel="noopener">项目链接</a></p>
+        <video controls preload="metadata">
+          <source src="https://reome-2026-portfolio-1316712388.cos.ap-shanghai.myqcloud.com/ShrinkSnake.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>未公开：</strong>元梦之星 UGC 地图由我独立完成（30 分钟完整可玩，机关 / 交互 / 叙事俱全），因 IP 版权未公开，面试时可私下演示。
+    </div>
+  </div>
+</section>
+
+<section id="more">
+  <div class="wrap">
+    <div class="num">06 · 其他</div>
+    <h2>审美基础与空间原型</h2>
+    <div class="sub">两件支撑策划判断的底子</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="k">审美</div>
+        <div class="v">高中美术生，本科服装与服饰设计。<strong>从 2023 年起用 AI 出图</strong>（QQ小窝）；前司入职初期负责 AI 美术概念设计：<strong>角色、场景、立绘、动画、icon</strong>；研究生毕设的角色概念也由 AI 辅助完成。</div>
+      </div>
+      <div class="step">
+        <div class="k">空间</div>
+        <div class="v">独立完成一个 <strong>2.5D 家装空间交互原型</strong>，跑通「户型 → 家具摆放 → 光照 / 材质切换」的完整链路，并验证改一个参数要联动几处的几何约束成本。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="closing" style="border-bottom:none;">
+  <div class="wrap">
+    <div style="text-align:center; padding:26px 0 8px;">
+      <p style="font-size:21px; font-weight:800; margin-bottom:10px;">参与过两款上线产品，也敢自己把系统跑通</p>
+      <p style="color:var(--muted); margin-bottom:24px; font-size:14.5px;">写过框架文档、拆过数值、搭过 AI 管线。如果你正在看这个页面，欢迎聊聊。</p>
+      <a href="mailto:1020314833@qq.com" style="display:inline-block; padding:12px 30px; background:var(--accent); color:#fff; border-radius:10px; text-decoration:none; font-weight:600;">✉️ 联系我</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>寿文娟 Reome ｜ 📱 15167163713 ｜ ✉️ 1020314833@qq.com ｜ 📍 杭州</p>
+  </div>
+</footer>
+
+</body>
+</html>

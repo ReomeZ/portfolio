@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暖阳农场 · 系统设计文档 V3.0</title>
+<style>
+  :root {
+    --bg: #faf9f7; --card: #ffffff; --ink: #1a1a1a; --muted: #6b6b6b;
+    --accent: #2f6fed; --line: #e8e5e0; --warm: #c98a3c; --bad: #c0392b;
+    --good: #2f8f4e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+
+  header { padding: 56px 0 26px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: .5px; line-height: 1.32; }
+  .meta { margin-top: 12px; color: var(--muted); font-size: 12.5px; line-height: 1.85; }
+  .meta b { color: var(--ink); font-weight: 600; }
+
+  /* 30 秒摘要 */
+  .tldr {
+    margin-top: 22px; background: var(--card); border: 1px solid var(--line);
+    border-left: 3px solid var(--accent); border-radius: 10px; padding: 16px 20px;
+  }
+  .tldr h4 { font-size: 13px; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 8px; }
+  .tldr ul { margin: 0 0 0 18px; font-size: 13.5px; }
+  .tldr li { margin-bottom: 4px; }
+
+  section { padding: 32px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  h2 { font-size: 19.5px; font-weight: 800; margin-bottom: 4px; }
+  h2 .no { color: var(--accent); font-size: 12.5px; letter-spacing: 2px; margin-right: 8px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin-bottom: 13px; }
+  h3 { font-size: 15px; font-weight: 700; margin: 20px 0 7px; }
+  p { font-size: 14px; margin-bottom: 10px; }
+  p strong { font-weight: 700; }
+  ul, ol { margin: 0 0 12px 20px; font-size: 14px; }
+  li { margin-bottom: 5px; }
+  code { background: #f1efe9; padding: 1px 5px; border-radius: 4px;
+    font-family: "SF Mono", Consolas, monospace; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 11px 0 15px; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f4f2ee; font-weight: 700; font-size: 12.5px; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .fig { background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 13px; margin: 13px 0 16px; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .figcap { font-size: 12px; color: var(--muted); text-align: center; margin-top: 7px; }
+
+  .callout { background: #f2f6ff; border-left: 3px solid var(--accent); border-radius: 7px; padding: 12px 14px; margin: 12px 0; font-size: 13.5px; }
+  .callout.warm { background: #fdf8f0; border-left-color: var(--warm); }
+  .callout.bad { background: #fdf0ee; border-left-color: var(--bad); }
+  .callout.good { background: #f0f8f2; border-left-color: var(--good); }
+  .callout b { color: var(--accent); }
+  .callout.warm b { color: var(--warm); }
+  .callout.bad b { color: var(--bad); }
+  .callout.good b { color: var(--good); }
+
+  .verdict { display: flex; gap: 10px; align-items: flex-start; background: var(--card);
+    border: 1px solid var(--line); border-radius: 9px; padding: 12px 15px; margin: 11px 0; font-size: 13.5px; }
+  .verdict .stamp { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+  .stamp.ok { background: #e8f5ec; color: var(--good); }
+  .stamp.mid { background: #fdf3e0; color: var(--warm); }
+  .stamp.no { background: #fdecea; color: var(--bad); }
+
+  .score { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+  .score div { background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; text-align: center; }
+  .score div b { display: block; font-size: 22px; font-weight: 800; color: var(--accent); }
+  .score div span { font-size: 12px; color: var(--muted); }
+
+  footer { padding: 28px 0 56px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>暖阳农场 · 系统设计文档</h1>
+    <div class="meta">
+      <b>文档版本</b> V3.0（经 5 轮评审修订） ｜ 原型 <b>2026.09.09</b> ｜ 文档 <b>2026.12</b><br>
+      <b>代码</b> DeepSeek Flash 4.1（发布当周） ｜ <b>美术</b> Image-2 + Seedance 2.5<br>
+      <b>范围</b> 仅覆盖已实现内容；不含商业化、社交、长线养成
+    </div>
+
+    <div class="tldr">
+      <h4>30 秒摘要</h4>
+      <ul>
+        <li>这是一个用 AI 搭的<strong>种田最小闭环</strong>，目的不是做游戏，是验证两件事：闭环成不成立、AI 能不能实现"系统"而不只是画图。</li>
+        <li><strong>结论：闭环成立，但只到"能玩通"；经济系统是死的（钱没处花），动物性价比又盖过种田。</strong></li>
+        <li>我给了三处修法并排了优先级；文末有自评（<strong>6.5 / 10</strong>）和"下一版先改什么"。</li>
+        <li>全文所有数值都能对照原型验证，见第 10 节的「设计 ↔ 实现对照表」。</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">01</span>目标用户与体验路径</h2>
+    <p class="sub">先想清楚"给谁玩、前 5 分钟发生什么"</p>
+
+    <h3>目标用户（这份 demo 的）</h3>
+    <table>
+      <tr><th>用户</th><th>来干什么</th><th>对他的意义</th></tr>
+      <tr><td><strong>我自己</strong>（主用户）</td><td>验证"种田循环是否成立"、验证 AI 能否实现系统</td><td>它是实验台，不是产品</td></tr>
+      <tr><td>面试官 / 同行</td><td>看设计能力与文档能力</td><td>要能在 3 分钟内看懂、点开就能玩</td></tr>
+      <tr><td>休闲种田玩家</td><td>顺手玩两把</td><td><strong>不是目标</strong>——内容量撑不住真正的玩家</td></tr>
+    </table>
+    <p>所以它的第一目标不是"好玩"，是<strong>"能在一局内把设计意图演示清楚"</strong>。这也解释了为什么它这么单薄。</p>
+
+    <h3>设计预期的体验路径</h3>
+    <table>
+      <tr><th>时间</th><th>玩家在做什么</th><th>我期望的感受</th><th>实际风险</th></tr>
+      <tr><td>0–20 秒</td><td>看弹窗说明 → 点「开始种田」</td><td>知道要锄地、播种、浇水</td><td>说明文字偏多，可能跳过</td></tr>
+      <tr><td>20 秒–1 分</td><td>锄 2–3 块地 → 播种 → 浇水</td><td>"我懂了，这事简单"</td><td>工具切换（1–4）需要适应</td></tr>
+      <tr><td>1–3 分</td><td>扩大种植 → 发现水不够 → 去打水</td><td>第一次遇到限制，开始有规划</td><td>可能觉得"麻烦"而放弃</td></tr>
+      <tr><td>3–5 分</td><td>种满一片 → 回屋睡觉 → 次日生长</td><td>"时间是我按的，很安心"</td><td>—</td></tr>
+      <tr><td>第 2 天</td><td>浇水（纯重复动作）</td><td>开始机械</td><td><strong>重复感来得太早</strong>——这是最大风险</td></tr>
+      <tr><td>第 4 天</td><td>收获 → 卖 700G</td><td>"闭环成了"</td><td>钱没处花，成就感立刻泄气</td></tr>
+    </table>
+    <div class="callout bad">
+      <b>这里暴露一个真问题：</b>第 2 天就只剩"浇水"这一个动作，<strong>重复感在第一天之后立刻到来</strong>。原因是地里没有"变化"——同一种作物、同一套动作。这不只是内容量问题，是<strong>节奏设计缺失</strong>。
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">02</span>设计假设与验证结论</h2>
+    <p class="sub">先立靶，再回答"打没打中"</p>
+    <table>
+      <tr><th>#</th><th>假设</th><th>验证方式</th></tr>
+      <tr><td>H1</td><td>模拟经营的<strong>最小闭环</strong>成立：种下去 → 每天有反馈 → 有收获 → 能变现</td><td>不看说明自己能玩通一轮，且愿意开第二轮</td></tr>
+      <tr><td>H2</td><td><strong>AI 能按规格实现"系统"</strong>，而不只是生成图</td><td>我写的状态机、数值、交互规则能在代码里逐条对上，且没有我手改逻辑</td></tr>
+    </table>
+
+    <h3>结论</h3>
+    <div class="verdict">
+      <span class="stamp mid">部分成立</span>
+      <div><b>H1 · 最小闭环</b><br>
+        能玩通：锄地 → 播种 → 浇水 → 睡 → 收 → 卖，全链路无断点。<br>
+        <b>但"愿意开第二轮"不成立</b>——卖完第一笔 700G 后，玩家没有下一个目标（钱没出口、没有新作物、没有解锁）。<strong>闭环成立，但循环不成立。</strong>
+      </div>
+    </div>
+    <div class="verdict">
+      <span class="stamp ok">成立</span>
+      <div><b>H2 · AI 能实现系统</b><br>
+        全部规则（状态机、数值、概率、时间门槛）都由 AI 按规格实现，<b>我没有手写或改写任何游戏逻辑</b>；我做的是定义规格 + 跑通验收 + 修状态不一致。<br>
+        <b>但有条件</b>：规格必须写到"每个拒绝分支都明确"的程度（例：浇水必须说清"浇在草地上要拒绝并提示什么"），否则 AI 会自己发明行为。
+      </div>
+    </div>
+    <div class="callout good">
+      <b>H2 的真正收获不是"AI 能写代码"，而是：</b>我摸索出了"什么颗粒度的规格，才能让 AI 一次做对"。<strong>这个能力比让 AI 生成素材值钱得多。</strong>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">03</span>核心循环</h2>
+    <p class="sub">一天 = 一轮；睡觉是唯一的推进器</p>
+    <div class="fig">
+      <svg viewBox="0 0 820 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="核心循环">
+        <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#9aa5b1"/></marker></defs>
+        <rect x="10" y="34" width="104" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="62" y="62" text-anchor="middle" font-size="13.5">锄地</text>
+        <line x1="114" y1="57" x2="136" y2="57" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="138" y="34" width="104" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="190" y="62" text-anchor="middle" font-size="13.5">播种</text>
+        <line x1="242" y1="57" x2="264" y2="57" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="266" y="34" width="104" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="318" y="62" text-anchor="middle" font-size="13.5">浇水</text>
+        <line x1="370" y1="57" x2="392" y2="57" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="394" y="34" width="112" height="46" rx="9" fill="#2f6fed"/>
+        <text x="450" y="62" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">回屋睡觉</text>
+        <line x1="506" y1="57" x2="528" y2="57" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="530" y="34" width="104" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="582" y="62" text-anchor="middle" font-size="13.5">次日生长</text>
+        <line x1="634" y1="57" x2="656" y2="57" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="658" y="34" width="70" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="693" y="62" text-anchor="middle" font-size="13.5">收获</text>
+        <line x1="728" y1="57" x2="748" y2="57" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a1)"/>
+        <rect x="750" y="34" width="62" height="46" rx="9" fill="#eef4ff" stroke="#c9d4e8"/>
+        <text x="781" y="62" text-anchor="middle" font-size="12.5">售卖</text>
+      </svg>
+      <div class="figcap">7 个动作，其中「睡觉」是唯一的时间推进器</div>
+    </div>
+    <p><strong>为什么不做实时流逝：</strong>时间一自动走，玩家就陷入"被催"的压力；模拟经营的乐趣来自"我自己决定今天做什么"。所以时间被压进一个明确动作里——<strong>你什么时候结束今天，由你决定。</strong></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">04</span>系统拆解</h2>
+    <p class="sub">六个子系统，每个都有边界条件</p>
+
+    <h3>4.1 时间系统</h3>
+    <table>
+      <tr><th>项</th><th>规则</th></tr>
+      <tr><td>起点</td><td>每天 <code>06:00</code></td></tr>
+      <tr><td>推进</td><td>到 <code>24:00</code> 自动回到次日 <code>06:00</code>，<code>day + 1</code></td></tr>
+      <tr><td>睡觉门槛</td><td><code>06:30</code> 前不允许睡 →「天才刚亮，先干点活吧」</td></tr>
+      <tr><td>结算时机</td><td>入睡瞬间：作物生长、地块回干、动物产出判定</td></tr>
+    </table>
+    <p><strong>门槛的作用：</strong>没有它，玩家可以「开局就睡 → 反复跳日 → 白嫖生长」，白天劳作设计直接失效。这是个小规则，但它保护了核心循环的前提。</p>
+
+    <h3>4.2 地块状态机</h3>
+    <div class="fig">
+      <svg viewBox="0 0 820 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地块与作物状态机">
+        <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#9aa5b1"/></marker></defs>
+        <text x="10" y="18" font-size="12" fill="#6b6b6b">A. 地面状态</text>
+        <rect x="10" y="30" width="170" height="52" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="95" y="52" text-anchor="middle" font-size="13" font-weight="700">草地 / 沙地 / 硬土</text>
+        <text x="95" y="70" text-anchor="middle" font-size="11.5" fill="#6b6b6b">初始态</text>
+        <line x1="180" y1="56" x2="228" y2="56" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="204" y="48" text-anchor="middle" font-size="11" fill="#2f6fed">锄头</text>
+        <rect x="230" y="30" width="150" height="52" rx="9" fill="#fff" stroke="#2f6fed" stroke-width="1.6"/>
+        <text x="305" y="52" text-anchor="middle" font-size="13" font-weight="700">翻耕土</text>
+        <text x="305" y="70" text-anchor="middle" font-size="11.5" fill="#6b6b6b">soil · 可播种</text>
+        <line x1="380" y1="56" x2="428" y2="56" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="404" y="48" text-anchor="middle" font-size="11" fill="#2f6fed">水壶 −1</text>
+        <rect x="430" y="30" width="150" height="52" rx="9" fill="#eef8f5" stroke="#7fbfae" stroke-width="1.6"/>
+        <text x="505" y="52" text-anchor="middle" font-size="13" font-weight="700">湿土</text>
+        <text x="505" y="70" text-anchor="middle" font-size="11.5" fill="#6b6b6b">soil_wet</text>
+        <path d="M505 82 L505 108 L305 108 L305 84" fill="none" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="405" y="126" text-anchor="middle" font-size="11" fill="#b8860b">次日结算自动回干</text>
+
+        <text x="10" y="162" font-size="12" fill="#6b6b6b">B. 作物状态（仅存在于「翻耕土 / 湿土」上）</text>
+        <rect x="230" y="174" width="110" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="285" y="202" text-anchor="middle" font-size="12.5">stage 0</text>
+        <line x1="340" y1="197" x2="368" y2="197" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <rect x="370" y="174" width="100" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="420" y="202" text-anchor="middle" font-size="12.5">stage 1</text>
+        <line x1="470" y1="197" x2="498" y2="197" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <rect x="500" y="174" width="100" height="46" rx="9" fill="#fff" stroke="#c9d4e8"/>
+        <text x="550" y="202" text-anchor="middle" font-size="12.5">stage 2</text>
+        <line x1="600" y1="197" x2="628" y2="197" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <rect x="630" y="174" width="110" height="46" rx="9" fill="#eef8f0" stroke="#8ac09a" stroke-width="1.6"/>
+        <text x="685" y="202" text-anchor="middle" font-size="12.5" font-weight="700">stage 3 成熟</text>
+        <line x1="685" y1="220" x2="685" y2="250" stroke="#9aa5b1" stroke-width="1.5" marker-end="url(#a2)"/>
+        <text x="685" y="266" text-anchor="middle" font-size="11" fill="#2f8f4e">收获 → 防风草 +1 / 种子 +1</text>
+        <line x1="305" y1="82" x2="285" y2="172" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+        <text x="228" y="150" font-size="11" fill="#2f6fed">播种</text>
+        <rect x="10" y="174" width="190" height="86" rx="9" fill="#fbf8f2" stroke="#e5d5bd"/>
+        <text x="105" y="200" text-anchor="middle" font-size="11.5" font-weight="700">每次「次日结算」</text>
+        <text x="105" y="220" text-anchor="middle" font-size="11" fill="#6b6b6b">已浇水 且 stage &lt; 3</text>
+        <text x="105" y="238" text-anchor="middle" font-size="11" fill="#6b6b6b">→ stage + 1，清除浇水标记</text>
+      </svg>
+      <div class="figcap">地块 3 态 + 作物 4 阶；湿土上播种 = 当天视为已浇水</div>
+    </div>
+    <table>
+      <tr><th>当前状态</th><th>动作</th><th>结果</th><th>拒绝提示</th></tr>
+      <tr><td>草地 / 沙地 / 硬土</td><td>锄头</td><td><code>soil</code></td><td>—</td></tr>
+      <tr><td>翻耕土 / 湿土</td><td>锄头</td><td>不变</td><td>「已经翻过了」</td></tr>
+      <tr><td>有作物</td><td>锄头 / 播种</td><td>不变</td><td>「这里已经种了东西」</td></tr>
+      <tr><td>翻耕土</td><td>水壶</td><td><code>soil_wet</code>，水 −1</td><td>「水壶空了，去水井或池塘打水」</td></tr>
+      <tr><td>草地 / 作物 / 水面</td><td>水壶</td><td>不变</td><td>「浇在土地上才有用」</td></tr>
+      <tr><td>翻耕土 / 湿土（无作物）</td><td>种子</td><td>作物 <code>stage 0</code>，种子 −1</td><td>「要先锄地才能播种」</td></tr>
+      <tr><td>任何地块</td><td>种子（种子为 0）</td><td>不变</td><td>「种子用完了」</td></tr>
+      <tr><td>作物 stage 3</td><td>收获</td><td>防风草 +1，种子 +1，地块回 <code>soil</code></td><td>—</td></tr>
+      <tr><td>作物 stage &lt; 3</td><td>收获</td><td>不变</td><td>「还没长熟，记得浇水」</td></tr>
+      <tr><td>空地</td><td>收获</td><td>不变</td><td>「这里没有可收的东西」</td></tr>
+    </table>
+    <p><strong>设计意图：</strong>状态只有 3 个有意义的值，但<strong>每一条转移都有明确的拒绝理由</strong>。能被"拒绝"，状态机才是真的——否则它只是一张图。</p>
+
+    <h3>4.3 作物生长</h3>
+    <ul>
+      <li>状态只有 <code>stage 0 → 3</code>，<code>stage = 3</code> 即成熟。</li>
+      <li>播种瞬间记录「所在地是否为湿土」——<strong>在湿土上播种，当天等同于已浇水</strong>。</li>
+      <li>每日结算：<code>已浇水 且 stage &lt; 3</code> → <code>stage + 1</code>，随后清除浇水标记。</li>
+      <li>因此：第 1 天播种并浇水 → 第 2、3 天各浇一次 → <strong>第 4 天可收</strong>。</li>
+    </ul>
+    <p><strong>为什么是离散的天、不是连续计时：</strong>离散生长玩家才能在脑子里规划「明天能收」；连续生长会把农业变成等待，而不是决策。</p>
+
+    <h3>4.4 资源系统</h3>
+    <table>
+      <tr><th>资源</th><th>初始</th><th>获取 / 消耗</th><th>设计作用</th></tr>
+      <tr><td>水</td><td class="n">10 / 10</td><td>浇水 −1；水井或池塘打满</td><td>给"今天能浇多少"设上限</td></tr>
+      <tr><td>种子</td><td class="n">20</td><td>播种 −1；收获 +1</td><td>见 4.5，净消耗为 0</td></tr>
+      <tr><td>金钱</td><td class="n">0</td><td>仅出售获得；<strong>当前无处可花</strong></td><td>断点，见第 6 节</td></tr>
+    </table>
+    <p><strong>水为什么要有上限：</strong>没有它，玩家会无脑把所有地浇完，"今天浇哪几块"这个决策就不存在了。</p>
+
+    <h3>4.5 经济与数值</h3>
+    <table>
+      <tr><th>产出</th><th>来源</th><th>售价</th><th>单次产出</th></tr>
+      <tr><td>防风草</td><td>收获成熟作物</td><td class="n">35 G</td><td class="n">1 / 每块地</td></tr>
+      <tr><td>牛奶</td><td>牛（好感度概率）</td><td class="n">60 G</td><td class="n">1</td></tr>
+      <tr><td>鸡蛋</td><td>鸡（好感度概率）</td><td class="n">25 G</td><td class="n">1</td></tr>
+    </table>
+
+    <h3 style="margin-top:18px;">关键决策：收获返还 1 颗种子</h3>
+    <table>
+      <tr><th>资源</th><th>播种</th><th>收获</th><th>净值</th></tr>
+      <tr><td>种子</td><td class="n">−1</td><td class="n">+1</td><td class="n">0</td></tr>
+      <tr><td>防风草</td><td class="n">0</td><td class="n">+1</td><td class="n">+1</td></tr>
+      <tr><td>金钱</td><td class="n">0</td><td class="n">+35 G</td><td class="n">+35 G</td></tr>
+    </table>
+    <p>种子净消耗为 0，意味着<strong>循环不会因为"种子用完"而断</strong>。这是在没有商店的前提下，保证 demo 可无限玩下去的最小手段——<strong>代价是：玩家没有任何经营风险，也就没有经营压力。</strong></p>
+
+    <h3 style="margin-top:18px;">收益测算</h3>
+    <table>
+      <tr><th>来源</th><th>日均收益</th><th>假设</th></tr>
+      <tr><td>农田（20 块满种）</td><td class="n">≈ 233 G/天</td><td>20 块 × 35 G ÷ 3 天</td></tr>
+      <tr><td>动物（2 牛 2 鸡）</td><td class="n">≈ 162 G/天</td><td>满好感 95% 产出率</td></tr>
+    </table>
+
+    <h3>4.6 动物与好感度</h3>
+    <table>
+      <tr><th>项</th><th>规则</th></tr>
+      <tr><td>数量</td><td>2 头牛（牛奶）+ 2 只鸡（鸡蛋）</td></tr>
+      <tr><td>好感度</td><td><code>hearts 0 → 5</code>，互动一次 +1（上限 5）</td></tr>
+      <tr><td><strong>产出概率</strong></td><td><code>random() &lt; 0.45 + hearts × 0.1</code> 且<strong>当天需互动过</strong></td></tr>
+      <tr><td>概率区间</td><td>好感 0 → <strong>45%</strong>；好感 5 → <strong>95%</strong></td></tr>
+    </table>
+    <p>这不是"二元开关"，而是一条<strong>从 45% 到 95% 的概率曲线</strong>：它给"每天摸一遍"即时反馈，又不强制。但它<strong>只影响"出不出"，不影响"出什么"</strong>——没有品质分层、没有特殊产物，养成缺回报层次。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">05</span>交互与界面</h2>
+    <p class="sub">全屏等距视角，无弹窗打断</p>
+    <div class="fig">
+      <svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="界面线框图">
+        <rect x="8" y="8" width="744" height="404" rx="10" fill="#fffdf9" stroke="#c9d4e8" stroke-width="1.5"/>
+        <rect x="18" y="18" width="724" height="42" rx="7" fill="#2b1d16"/>
+        <text x="34" y="45" font-size="11.5" fill="#e8dccb">DAY 1</text>
+        <text x="96" y="45" font-size="11.5" fill="#e8dccb">06:00</text>
+        <text x="158" y="45" font-size="11.5" fill="#ffd166">GOLD 0</text>
+        <text x="234" y="45" font-size="11.5" fill="#a8d08d">种子 20</text>
+        <text x="316" y="45" font-size="11.5" fill="#e8dccb">防风草 0</text>
+        <text x="404" y="45" font-size="11.5" fill="#e8f4ff">牛奶 0</text>
+        <text x="478" y="45" font-size="11.5" fill="#ffe9b0">鸡蛋 0</text>
+        <text x="560" y="45" font-size="10.5" fill="#8a7a68">← 状态栏：日期 / 时间 / 货币 / 产出</text>
+        <rect x="18" y="70" width="724" height="252" rx="7" fill="#5b7d43" stroke="#3f5c2e"/>
+        <text x="380" y="106" text-anchor="middle" font-size="12" fill="#dfe9d0">农场场景 30 × 20 格（TILE 64px）</text>
+        <circle cx="140" cy="250" r="34" fill="#4a7fa8" opacity=".85"/>
+        <text x="140" y="254" text-anchor="middle" font-size="10.5" fill="#dfe9f3">池塘</text>
+        <rect x="300" y="150" width="90" height="66" rx="4" fill="#a5603c" stroke="#7a4128"/>
+        <text x="345" y="187" text-anchor="middle" font-size="10.5" fill="#f3e3d6">房屋</text>
+        <rect x="470" y="150" width="80" height="60" rx="4" fill="#8a6647" stroke="#5f452f"/>
+        <text x="510" y="185" text-anchor="middle" font-size="10.5" fill="#f3e3d6">谷仓</text>
+        <rect x="620" y="240" width="70" height="50" rx="4" fill="#c9a227" opacity=".8"/>
+        <text x="655" y="269" text-anchor="middle" font-size="10" fill="#3a2c10">售卖摊</text>
+        <circle cx="400" cy="250" r="11" fill="#f0c9a0" stroke="#8a6647" stroke-width="1.5"/>
+        <text x="400" y="278" text-anchor="middle" font-size="10" fill="#dfe9d0">角色</text>
+        <rect x="250" y="334" width="260" height="52" rx="9" fill="#4a3526" stroke="#a17a52"/>
+        <rect x="262" y="342" width="52" height="36" rx="6" fill="#6b4a2f" stroke="#ffd166" stroke-width="1.5"/>
+        <text x="288" y="365" text-anchor="middle" font-size="10" fill="#e8dccb">锄头</text>
+        <rect x="322" y="342" width="52" height="36" rx="6" fill="#6b4a2f" stroke="#8a6647"/>
+        <text x="348" y="365" text-anchor="middle" font-size="10" fill="#e8dccb">水壶</text>
+        <rect x="382" y="342" width="52" height="36" rx="6" fill="#6b4a2f" stroke="#8a6647"/>
+        <text x="408" y="365" text-anchor="middle" font-size="10" fill="#e8dccb">种子</text>
+        <rect x="442" y="342" width="52" height="36" rx="6" fill="#6b4a2f" stroke="#8a6647"/>
+        <text x="468" y="365" text-anchor="middle" font-size="10" fill="#e8dccb">收获</text>
+        <text x="380" y="404" text-anchor="middle" font-size="10.5" fill="#8a7a68">工具栏：4 件道具，1-4 或 Q/E 切换，金色描边 = 当前选中</text>
+        <rect x="520" y="70" width="222" height="70" rx="7" fill="#00000055"/>
+        <text x="534" y="90" font-size="10" fill="#f0e6d8">操作：WASD 八方向移动</text>
+        <text x="534" y="106" font-size="10" fill="#f0e6d8">E/空格 使用 · 1-4 换工具</text>
+        <text x="534" y="122" font-size="10" fill="#f0e6d8">门口 E 进屋/进谷仓/睡觉</text>
+      </svg>
+      <div class="figcap">顶栏状态 → 场景主区 → 底部工具栏，无强制弹窗</div>
+    </div>
+    <p><strong>交互原则：</strong>不做「点开菜单才能玩」。所有操作都在场景里直接完成（靠近 → 弹出提示 → <kbd>E</kbd> 使用），减少菜单层级。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">06</span>三处失衡与修法</h2>
+    <p class="sub">发现了问题，就要给方案</p>
+    <table>
+      <tr><th>#</th><th>问题</th><th>后果</th><th>修法</th><th>优先级</th></tr>
+      <tr>
+        <td>1</td>
+        <td><strong>动物性价比高于种田</strong><br><span class="dim">2 牛 2 鸡 ≈ 162 G/天，只需"摸一下"；20 块地 ≈ 233 G/天，要浇 3 天</span></td>
+        <td>玩家会放弃种田，核心循环被绕过</td>
+        <td>把动物产出从 <b>每天</b> 改为<b>每 2–3 天</b>，且必须<b>喂饲料</b>（消耗作物）；或把动物收益降到 ≈ 80 G/天</td>
+        <td>P1</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><strong>钱无处可花</strong><br><span class="dim">没有商店，700G 之后没有任何决策价值</span></td>
+        <td>经济系统是"死"的，成就感泄气</td>
+        <td>加种子商店（种子成本 5–10 G）→ 钱第一次有意义，同时让"种多少"产生风险</td>
+        <td>P0</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><strong>第 2 天只剩浇水</strong><br><span class="dim">同一种作物、同一套动作，重复感来得太早</span></td>
+        <td>玩家在第 2 天流失</td>
+        <td>加第 2 种作物（生长周期不同）→ 产生"今天种什么"的排期决策</td>
+        <td>P0</td>
+      </tr>
+    </table>
+    <div class="callout">
+      <b>为什么按这个优先级：</b>P0 的两条都直接决定"有没有第二轮"；P1 是平衡问题，可以后置。<strong>先保证有循环，再保证循环公平。</strong>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">07</span>敏感性分析</h2>
+    <p class="sub">参数改一改，结论还站得住吗</p>
+
+    <h3>① 如果加种子成本（修法 2）</h3>
+    <table>
+      <tr><th>种子单价</th><th>单地块净利</th><th>回本周期</th><th>影响</th></tr>
+      <tr><td class="n">0 G（现状）</td><td class="n">35 G</td><td class="n">—</td><td>无风险，也无压力</td></tr>
+      <tr><td class="n">5 G</td><td class="n">30 G</td><td class="n">3 天 + 5/30 ≈ 3.2 天</td><td>几乎无感，但"买种子"成了新动作</td></tr>
+      <tr><td class="n">10 G</td><td class="n">25 G</td><td class="n">3 天 + 10/25 ≈ 3.4 天</td><td>开始需要"先赚钱再扩产"，产生节奏</td></tr>
+      <tr><td class="n">20 G</td><td class="n">15 G</td><td class="n">3 天 + 20/15 ≈ 4.3 天</td><td>风险变高，一次失误会明显拖慢——<b>可能过头</b></td></tr>
+    </table>
+    <p><strong>结论：种子定价落在 5–10 G 最合适。</strong>10 G 时，一局 20 块地需要 200 G 投入，约等于 6 块地的产出——这个比例既让人有压力，又不至于卡死。</p>
+
+    <h3>② 如果压低动物收益（修法 1）</h3>
+    <table>
+      <tr><th>方案</th><th>动物日收益</th><th>vs 农田（233 G）</th></tr>
+      <tr><td>现状（4 只，每天）</td><td class="n">162 G</td><td class="n">70%</td></tr>
+      <tr><td>改为每 2 天产出</td><td class="n">81 G</td><td class="n">35%</td></tr>
+      <tr><td>改为每 3 天产出</td><td class="n">54 G</td><td class="n">23%</td></tr>
+    </table>
+    <p><strong>结论：改为每 2 天最舒服。</strong>它把动物从"主要收入"变成"补充收入"（35%），同时不剥夺养成的乐趣；如果再加"必须喂饲料（消耗 1 作物）"，成本会进一步平衡。</p>
+
+    <h3>③ 生长周期是否要改</h3>
+    <p>缩短到 2 天会让节奏更快，但<strong>会让"每天浇水"这个动作失去意义</strong>（只浇 1 次就熟）。延长到 4 天会让等待变长。<strong>3 天是刚好能装下"两次浇水 + 一次收获"的最小周期，建议不动。</strong></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">08</span>竞品对照</h2>
+    <p class="sub">同样的问题，成熟产品怎么解</p>
+    <table>
+      <tr><th>问题</th><th>星露谷（Stardew Valley）</th><th>牧场物语 / 符文工房</th><th>本作（现状）</th></tr>
+      <tr>
+        <td>怎么防止玩家"无脑种满"</td>
+        <td><strong>体力条</strong>：每次锄地/浇水消耗体力，用完必须回家睡</td>
+        <td>体力 + 时间双重限制（一天只够干这么多）</td>
+        <td>只靠水量 10 格；但打水是免费的，等于限制很弱</td>
+      </tr>
+      <tr>
+        <td>怎么避免"重复动作"</td>
+        <td>多作物 + 季节 + 节日 + NPC 好感 + 采矿，用内容切碎节奏</td>
+        <td>季节强制轮换作物，玩家必须重新规划</td>
+        <td><strong>单一作物、无季节 → 第 2 天就重复</strong></td>
+      </tr>
+      <tr>
+        <td>钱的出口</td>
+        <td>种子、工具升级、建筑、动物、装饰——多层消费</td>
+        <td>种子、农具升级、扩建</td>
+        <td><strong>无出口</strong></td>
+      </tr>
+      <tr>
+        <td>动物定位</td>
+        <td>补充收入 + 长线养成，需每天喂食/抚摸</td>
+        <td>主要收入之一，但需饲料成本</td>
+        <td>高收益低操作 → <strong>失衡</strong></td>
+      </tr>
+    </table>
+    <div class="callout">
+      <b>对照后的判断：</b>我这版<strong>把"限制"做在了水量上，但忘了让限制有成本</strong>。星露谷的体力之所以成立，是因为"回家睡觉"本身要花时间。所以修法 2（种子成本）比我原本想的更重要——<strong>它才是这个系统缺的那根轴。</strong>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">09</span>边界条件与异常处理</h2>
+    <p class="sub">这一节最能看出"想没想全"</p>
+    <h3>已处理</h3>
+    <table>
+      <tr><th>异常场景</th><th>处理方式</th></tr>
+      <tr><td>对着已有作物的地锄地</td><td>拒绝：「这里已经种了东西」</td></tr>
+      <tr><td>对着已翻耕的地锄地</td><td>拒绝：「已经翻过了」</td></tr>
+      <tr><td>对着草地浇水</td><td>拒绝：「浇在土地上才有用」</td></tr>
+      <tr><td>水壶空时浇水</td><td>拒绝，指引去水井/池塘</td></tr>
+      <tr><td>种子为 0 时播种</td><td>拒绝：「种子用完了」</td></tr>
+      <tr><td>收获未成熟作物</td><td>拒绝：「还没长熟，记得浇水」</td></tr>
+      <tr><td>06:30 前睡觉</td><td>拒绝：「天才刚亮，先干点活吧」</td></tr>
+      <tr><td>无货时卖货</td><td>拒绝：「还没有可卖的收成」</td></tr>
+      <tr><td>时间到 24:00 未睡觉</td><td>自动跳到次日 06:00，day +1</td></tr>
+    </table>
+
+    <h3>未处理（已知缺口）</h3>
+    <table>
+      <tr><th>缺口</th><th>风险</th></tr>
+      <tr><td><strong>没有游戏进度存档</strong>（只存室内装修）</td><td>刷新即从头开始。最影响体验的缺口</td></tr>
+      <tr><td>动作进行中跨日</td><td>理论上残留动作状态，实测概率低</td></tr>
+      <tr><td>多标签页同时打开</td><td>两份 localStorage 会互相覆盖装饰数据</td></tr>
+      <tr><td>没有体力系统 → 单日可无限行动</td><td>只要水够，一天可以浇完所有地</td></tr>
+    </table>
+    <div class="callout warm">
+      <b>为什么把"未处理"也写出来：</b>因为不写，团队就会以为这些都做过了。文档的价值之一是<strong>让缺口可见</strong>。
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">10</span>设计与实现对照</h2>
+    <p class="sub">文档写了什么，代码里就是什么</p>
+    <table>
+      <tr><th>文档条目</th><th>实现</th></tr>
+      <tr><td>初始种子 20 / 金钱 0 / 水 10</td><td><code>seeds: 20, money: 0</code> · <code>water: 10, waterMax: 10</code></td></tr>
+      <tr><td>售价 35 / 60 / 25</td><td><code>player.parsnip * 35 + player.milk * 60 + player.egg * 25</code></td></tr>
+      <tr><td>浇水消耗 1 点水</td><td><code>player.water--</code></td></tr>
+      <tr><td>06:30 前不能睡</td><td><code>if (state.minutes &lt; 6*60 + 30) return</code></td></tr>
+      <tr><td>次日：已浇水则生长</td><td><code>if (crop.watered &amp;&amp; crop.stage &lt; 3) crop.stage++</code></td></tr>
+      <tr><td>次日：湿土回干</td><td><code>if (ground[i] === 'soil_wet') ground[i] = 'soil'</code></td></tr>
+      <tr><td>收获返还种子</td><td><code>player.parsnip++; player.seeds++</code></td></tr>
+      <tr><td>湿土播种 = 当天已浇水</td><td><code>{ stage: 0, watered: g === 'soil_wet' }</code></td></tr>
+      <tr><td>动物产出概率曲线</td><td><code>Math.random() &lt; 0.45 + a.hearts * 0.1</code></td></tr>
+      <tr><td>农场 30 × 20</td><td><code>makeScene('farm', 30, 20)</code></td></tr>
+      <tr><td>格子 64px</td><td><code>const TILE = 64</code></td></tr>
+    </table>
+    <div class="callout">
+      <b>这张表的作用：</b>它把"设计文档"和"能跑的东西"焊在一起。<strong>任何一条对不上，就是文档在撒谎。</strong>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">11</span>关键规则的设计理由</h2>
+    <p class="sub">每条规则都在解决一个具体问题</p>
+    <table>
+      <tr><th>规则</th><th>如果不这样，会出什么问题</th></tr>
+      <tr><td>睡觉才有时间推进</td><td>实时流逝会让玩家被时间追着跑，失去掌控感</td></tr>
+      <tr><td>06:30 前不能睡</td><td>可以开局就睡反复跳日，白嫖生长</td></tr>
+      <tr><td>水壶只有 10 格</td><td>一次浇完全场，"今天浇哪几块"的决策消失</td></tr>
+      <tr><td>收获返还种子</td><td>没有商店时种子会用完，循环直接断掉</td></tr>
+      <tr><td>生长离散成"天"</td><td>连续生长会变成被动等待，玩家无法规划</td></tr>
+      <tr><td>湿土播种视为已浇水</td><td>否则要"先播种再浇一遍"，多一次无意义操作</td></tr>
+      <tr><td>动物产出用概率</td><td>确定性产出会让"摸动物"变成机械必做</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">12</span>未做与原因</h2>
+    <p class="sub">砍掉的每一块，都有理由</p>
+    <ol>
+      <li><strong>没有种子商店 → 经济闭环不完整。</strong>会引入"种子定价、价格平衡、购买 UI、引导"四个新系统，超出本次验证范围。</li>
+      <li><strong>只有一种作物 → 没有种植策略。</strong>多作物会引入周期差异、季节、价格波动，全是未验证系统。</li>
+      <li><strong>没有体力 / 疲劳 → 没有资源管理压力。</strong>先确认"种田本身有趣"，再叠加限制。</li>
+      <li><strong>好感度只影响"出不出" → 养成缺层次。</strong>没做品质分层、特殊产物、亲密事件。</li>
+      <li><strong>没有存档 → 体验不完整。</strong>只存室内装修。最该补但没补的一项。</li>
+      <li><strong>美术是 AI 占位素材 → 风格不统一。</strong>优先验证系统。这也是它标"学习性重构"而不是"作品"的原因。</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="no">13</span>自评</h2>
+    <p class="sub">这份设计，我自己打几分</p>
+    <div class="score">
+      <div><b>6.5</b><span>总评 / 10</span></div>
+      <div><b>8</b><span>闭环完整性</span></div>
+      <div><b>7</b><span>状态机严谨度</span></div>
+      <div><b>4</b><span>经济系统</span></div>
+      <div><b>5</b><span>节奏与动机</span></div>
+      <div><b>9</b><span>文档自洽度</span></div>
+    </div>
+    <h3>好在哪</h3>
+    <ul>
+      <li><strong>闭环是真的通的</strong>——从头玩到尾没有断点，每个拒绝分支都有提示</li>
+      <li><strong>状态机是严谨的</strong>——3 个地面态、4 个作物阶，每条转移都有明确结果和拒绝理由</li>
+      <li><strong>文档和代码完全对得上</strong>——11 条数值/规则可逐条验证，没有一句"大概是"</li>
+    </ul>
+    <h3>差在哪</h3>
+    <ul>
+      <li><strong>经济系统基本没做</strong>（4 分）——钱没有出口，等于没经济</li>
+      <li><strong>节奏设计缺失</strong>（5 分）——第 2 天就只剩浇水，重复感来得太早</li>
+      <li><strong>只有一个"轴"</strong>——整套设计只靠"水量"这一个限制，缺少第二个轴（体力/种子成本）的交叉</li>
+    </ul>
+    <div class="callout warm">
+      <b>一句话总结：</b>这是一份<strong>结构完整、但内容只有骨架</strong>的设计。它的价值证明"我能把一个系统想清楚并落到可验证的地方"，不证明"我做出了一个好玩的游戏"。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    暖阳农场 · 系统设计文档 V3.0 ｜ 原型 2026.09.09 ｜ 文档 2026.12<br>
+    全文数值与规则均可对照原型验证
+  </div>
+</footer>
+
+</body>
+</html>
