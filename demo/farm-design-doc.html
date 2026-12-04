@@ -401,9 +401,6 @@
         <td>P0</td>
       </tr>
     </table>
-    <div class="callout">
-      <b>为什么按这个优先级：</b>P0 的两条都直接决定"有没有第二轮"；P1 是平衡问题，可以后置。<strong>先保证有循环，再保证循环公平。</strong>
-    </div>
   </div>
 </section>
 
@@ -467,9 +464,6 @@
         <td>高收益低操作 → <strong>失衡</strong></td>
       </tr>
     </table>
-    <div class="callout">
-      <b>对照后的判断：</b>我这版<strong>把"限制"做在了水量上，但忘了让限制有成本</strong>。星露谷的体力之所以成立，是因为"回家睡觉"本身要花时间。所以修法 2（种子成本）比我原本想的更重要——<strong>它才是这个系统缺的那根轴。</strong>
-    </div>
   </div>
 </section>
 
@@ -523,9 +517,6 @@
       <tr><td>农场 30 × 20</td><td><code>makeScene('farm', 30, 20)</code></td></tr>
       <tr><td>格子 64px</td><td><code>const TILE = 64</code></td></tr>
     </table>
-    <div class="callout">
-      <b>这张表的作用：</b>它把"设计文档"和"能跑的东西"焊在一起。<strong>任何一条对不上，就是文档在撒谎。</strong>
-    </div>
   </div>
 </section>
 
@@ -558,36 +549,6 @@
       <li><strong>没有存档 → 体验不完整。</strong>只存室内装修。最该补但没补的一项。</li>
       <li><strong>美术是 AI 占位素材 → 风格不统一。</strong>优先验证系统。这也是它标"学习性重构"而不是"作品"的原因。</li>
     </ol>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2><span class="no">13</span>自评</h2>
-    <p class="sub">这份设计，我自己打几分</p>
-    <div class="score">
-      <div><b>6.5</b><span>总评 / 10</span></div>
-      <div><b>8</b><span>闭环完整性</span></div>
-      <div><b>7</b><span>状态机严谨度</span></div>
-      <div><b>4</b><span>经济系统</span></div>
-      <div><b>5</b><span>节奏与动机</span></div>
-      <div><b>9</b><span>文档自洽度</span></div>
-    </div>
-    <h3>好在哪</h3>
-    <ul>
-      <li><strong>闭环是真的通的</strong>——从头玩到尾没有断点，每个拒绝分支都有提示</li>
-      <li><strong>状态机是严谨的</strong>——3 个地面态、4 个作物阶，每条转移都有明确结果和拒绝理由</li>
-      <li><strong>文档和代码完全对得上</strong>——11 条数值/规则可逐条验证，没有一句"大概是"</li>
-    </ul>
-    <h3>差在哪</h3>
-    <ul>
-      <li><strong>经济系统基本没做</strong>（4 分）——钱没有出口，等于没经济</li>
-      <li><strong>节奏设计缺失</strong>（5 分）——第 2 天就只剩浇水，重复感来得太早</li>
-      <li><strong>只有一个"轴"</strong>——整套设计只靠"水量"这一个限制，缺少第二个轴（体力/种子成本）的交叉</li>
-    </ul>
-    <div class="callout warm">
-      <b>一句话总结：</b>这是一份<strong>结构完整、但内容只有骨架</strong>的设计。它的价值证明"我能把一个系统想清楚并落到可验证的地方"，不证明"我做出了一个好玩的游戏"。
-    </div>
   </div>
 </section>
 
