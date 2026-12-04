@@ -62,6 +62,12 @@
   }
   .flow .step b { display: block; color: var(--accent); font-size: 11.5px; letter-spacing: 1px; margin-bottom: 2px; }
 
+  .kvlist { margin-top: 6px; }
+  .kvlist .row { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .kvlist .row:first-child { border-top: none; }
+  .kvlist .k { flex: 0 0 84px; font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: .5px; padding-top: 2px; }
+  .kvlist .v { flex: 1; font-size: 14.5px; }
+
   footer { padding: 30px 0 60px; color: var(--muted); font-size: 12.5px; }
 </style>
 </head>
@@ -121,9 +127,6 @@
       <tr><td><b>交互设计</b></td><td>我自己——可交互物、触发反馈、引导提示</td></tr>
       <tr><td><b>测试与调优</b></td><td>我自己——反复跑图，修卡关点、补引导、调节奏</td></tr>
     </table>
-    <div class="callout warm">
-      <b>没有程序、没有美术、没有 QA。</b>场景是用编辑器的<strong>基础几何体一块块拼出来的</strong>，逻辑是<strong>一行行连出来的</strong>，测试是<strong>找别人一遍遍跑出来的</strong>。
-    </div>
   </div>
 </section>
 
@@ -139,9 +142,6 @@
       <div class="step"><b>STEP 5</b>场景搭建<br>布局与动线</div>
       <div class="step"><b>STEP 6</b>测试调优<br>补引导修卡关</div>
     </div>
-    <h3>两个步骤是大多数人会跳过的</h3>
-    <p><strong>STEP 3「流程串接」</strong>——拆出任务不难，难的是决定哪个先、哪个后、玩家什么时候知道该去哪。这一层做不好，玩家会在中途迷路，然后退出。</p>
-    <p><strong>STEP 6「测试调优」</strong>——自己搭的地图自己跑十遍，一定会形成肌肉记忆，看不出问题。所以只能一遍遍找别人来跑，看他在哪里停下来、在哪里走错、在哪里放弃，再回去补。</p>
   </div>
 </section>
 
@@ -149,14 +149,20 @@
   <div class="wrap">
     <h2><span class="no">05</span>能力落点</h2>
 
-    <h3>① 能把叙事变成可执行的任务流</h3>
-    <p>拿到一段完整的故事情节，能拆出「玩家在这个节点该做什么、做完之后世界怎么变」。这是任务策划的第一项基本功。</p>
-
-    <h3>② 能做交互，不只是摆场景</h3>
-    <p>机关什么时候出现、触发后给什么反馈、玩家不知道下一步怎么办——这些是设计出来的，不是摆出来的。</p>
-
-    <h3>③ 能一个人跑完整个制作闭环</h3>
-    <p>从拆解到搭建到调优，中间没有交接。这意味着<strong>放到团队里，不会出现「设计完就扔给别人、然后不管」的情况</strong>。</p>
+    <div class="kvlist">
+      <div class="row">
+        <div class="k">任务拆解</div>
+        <div class="v">叙事 → 章节 → 任务节点 → 触发条件</div>
+      </div>
+      <div class="row">
+        <div class="k">交互设计</div>
+        <div class="v">机关触发、反馈、引导提示</div>
+      </div>
+      <div class="row">
+        <div class="k">独立交付</div>
+        <div class="v">从拆解到搭建到调优，中间没有交接</div>
+      </div>
+    </div>
   </div>
 </section>
 
